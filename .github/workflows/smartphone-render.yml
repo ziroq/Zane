@@ -29,7 +29,7 @@ jobs:
           blender -b --python engine/smartphone_scene.py
       - name: Encode video, narration and captions
         run: |
-          edge-tts --voice en-US-AndrewNeural --text "A modern smartphone is more than a screen. Inside the frame are a battery, logic board, camera optics, wireless charging coil, speakers and precision connectors. Watch the assemblies separate, revealing how the device is layered. Then every component returns to its place." --write-media out/narration.mp3
+          edge-tts --voice en-US-AndrewNeural --text "A modern smartphone is more than a screen. Inside: a battery, logic board, camera optics, wireless charging coil, speakers and precision connectors. Watch the layers separate, then come together again." --write-media out/narration.mp3
           ffmpeg -y -framerate 24 -i out/frames/frame_%04d.png -c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p -movflags +faststart out/picture.mp4
           ffmpeg -y -i out/picture.mp4 -i out/narration.mp3 -filter_complex "[1:a]volume=1.0[a]" -map 0:v -map "[a]" -c:v copy -c:a aac -b:a 192k -shortest -movflags +faststart out/final_video.mp4
           ffmpeg -y -ss 5 -i out/final_video.mp4 -frames:v 1 -update 1 out/thumbnail.png
