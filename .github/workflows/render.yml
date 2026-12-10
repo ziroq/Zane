@@ -1,0 +1,36 @@
+name: Build Moon Documentary
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout clean rebuild
+        uses: actions/checkout@v4
+        with:
+          ref: rebuild/free-cinematic-engine
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install FFmpeg and fonts
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg fonts-dejavu-core
+      - name: Install Python packages
+        run: pip install -r requirements.txt
+      - name: Validate episode
+        run: python engine/validate_project.py projects/moon_recession/project.json
+      - name: Render video
+        run: python engine/render.py projects/moon_recession/project.json
+      - name: Generate thumbnail
+        run: python engine/thumbnail.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: moon-documentary
+          path: out/
+          if-no-files-found: error
+          retention-days: 14
