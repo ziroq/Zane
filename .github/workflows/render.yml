@@ -1,43 +1,55 @@
-name: Build Moon Documentary
-
+name: Zane Documentary Factory
 on:
   workflow_dispatch:
-
+    inputs:
+      project:
+        description: Project JSON path
+        required: true
+        default: projects/moon_recession/project.json
 permissions:
   contents: read
-
 concurrency:
-  group: moon-documentary-${{ github.ref }}
+  group: zane-render-\${{ github.ref }}
   cancel-in-progress: false
-
 jobs:
   render:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 180
     steps:
-      - name: Checkout Zane repository
-        uses: actions/checkout@v4
-      - name: Set up Python
-        uses: actions/setup-python@v5
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
           cache: pip
-      - name: Install FFmpeg and fonts
+      - name: Install Blender, FFmpeg and fonts
         run: |
           sudo apt-get update
-          sudo apt-get install -y ffmpeg fonts-dejavu-core
+          sudo apt-get install -y blender ffmpeg fonts-dejavu-core
       - name: Install Python packages
         run: python -m pip install --upgrade pip && pip install -r requirements.txt
-      - name: Validate episode
-        run: python engine/validate_project.py projects/moon_recession/project.json
-      - name: Render video
-        run: python engine/render.py projects/moon_recession/project.json
+      - name: Validate
+        run: python engine/validate_project.py "\${{ inputs.project }}"
+      - name: Score title options
+        run: python engine/title_intelligence.py "\${{ inputs.project }}"
+      - name: Render integrated documentary
+        run: python engine/render.py "\${{ inputs.project }}" --skip-title-engine
       - name: Generate thumbnail
         run: python engine/thumbnail.py
-      - name: Upload finished files
-        uses: actions/upload-artifact@v4
+      - name: Verify outputs
+        run: |
+          test -s out/final_video.mp4
+          test -s out/thumbnail.png
+          test -s out/captions.ass
+          test -s out/production_report.json
+          ffprobe -v error -show_entries stream=codec_type,width,height -of json out/final_video.mp4
+      - uses: actions/upload-artifact@v4
         with:
-          name: moon-documentary
-          path: out/
+          name: zane-finished-documentary
+          path: |
+            out/final_video.mp4
+            out/thumbnail.png
+            out/captions.ass
+            out/production_report.json
+            projects/moon_recession/title_report.json
           if-no-files-found: error
           retention-days: 14

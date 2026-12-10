@@ -1,37 +1,19 @@
-# Zane Cinematic Engine
+# Zane Documentary Factory
 
-Free-first documentary production pipeline. The original `main` branch is preserved; this clean rebuild is on `main`.
-
-## First build
-- Project JSON defines title, thumbnail promise, hook, narration and scene-specific visual briefs.
-- Pillow creates original procedural science illustrations; FFmpeg adds motion and renders the video.
-- Edge TTS creates narration; no paid generation API is required.
-- A separate YouTube thumbnail is generated.
-- GitHub Actions uploads the finished video and production report as an artifact.
+Free-first pipeline for title ideation, animated Blender 3D shots, narration, captions, sound mix, thumbnail and final MP4.
 
 ## Run
-GitHub → Actions → **Build Moon Documentary** → Run workflow. Download the `moon-documentary` artifact.
+GitHub → Actions → **Zane Documentary Factory** → Run workflow. Keep the project path as \`projects/moon_recession/project.json\`. Download artifact **zane-finished-documentary**.
 
-## Free tools and APIs
-Required API keys: **none**. Runtime tools: Python, Pillow, Edge TTS, FFmpeg, GitHub Actions.
-NASA Image and Video Library is an optional free research/asset-discovery API; check individual asset metadata and reuse notes before use. This first episode uses original procedural graphics and does not download NASA assets.
-Pexels has a free API, but its official site currently reports new API key issuance is paused. It is not a dependency.
-Gemini API advertises a free tier, but its developer terms require users to be 18+, so this build deliberately does not rely on it.
-Edge TTS is an online speech service, not a guaranteed permanent SLA. If unavailable, the workflow will fail clearly; a later version can support a locally supplied voice track.
-GitHub Actions free-minute limits and artifact retention depend on account settings.
+## Modules
+- \`engine/title_intelligence.py\`: generates title candidates and scores clarity, relevance, curiosity, stakes, specificity, thumbnail potential and promise accuracy. Editorial heuristic only, not a view prediction.
+- \`engine/blender_scene.py\`: animated Earth/Moon scenes rendered with Blender Eevee.
+- \`engine/render.py\`: Edge TTS narration, Blender shot rendering, scene assembly, timed ASS captions, original synthesized ambient bed and MP4 export.
+- \`engine/thumbnail.py\`: 16:9 thumbnail.
+- \`engine/validate_project.py\`: validates project structure.
 
-## Editorial rules
-- Title, thumbnail and first spoken line must make the same truthful promise.
-- Use curiosity, stakes, escalating reveals and a payoff; never fabricate facts.
-- Aim for varied 2–5 second shots; allow longer shots when narration needs clarity.
-- No unrelated filler footage. Each scene has an explicit visual brief.
-- Final image echoes the opening to encourage a natural replay.
+## Reality checks
+Blender creates procedural 3D animation, not photorealistic live-action footage. Real footage requires a separate licensed-media ingestion module. Edge TTS is online and can be rate-limited. GitHub runners have finite runtime. No title formula guarantees virality; evaluate real click-through, retention and satisfaction after publishing. Verify factual claims and rights before publication.
 
-## First episode
-Title: **The Moon Is Moving Away From Earth — How Do We Know?**
-Thumbnail: **3.8 CM / YEAR**
-Hook: **The Moon is moving away from Earth. And we can measure it.**
-
-Verify scientific claims and exact citations before publishing:
-- https://science.nasa.gov/moon/
-- https://science.nasa.gov/solar-system/moon/
+## Outputs
+\`out/final_video.mp4\`, \`out/thumbnail.png\`, \`out/captions.ass\`, \`out/production_report.json\`, \`projects/moon_recession/title_report.json\`.
