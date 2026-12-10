@@ -1,0 +1,66 @@
+name: Zane Smartphone Teardown Render
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: zane-smartphone-render
+  cancel-in-progress: false
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install Blender, FFmpeg and runtime libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender ffmpeg libegl1 libgl1 libglib2.0-0 libxrender1 libxi6 libxkbcommon0 libsm6
+      - name: Install voice tool
+        run: python -m pip install --upgrade pip edge-tts
+      - name: Render continuous 3D teardown animation
+        env:
+          ZANE_FRAME_DIR: out/frames
+        run: |
+          mkdir -p out/frames
+          blender -b --python engine/smartphone_scene.py
+      - name: Encode video, narration and captions
+        run: |
+          edge-tts --voice en-US-AndrewNeural --text "A modern smartphone is more than a screen. Inside the frame are a battery, logic board, camera optics, wireless charging coil, speakers and precision connectors. Watch the assemblies separate, revealing how the device is layered. Then every component returns to its place." --write-media out/narration.mp3
+          ffmpeg -y -framerate 24 -i out/frames/frame_%04d.png -c:v libx264 -preset medium -crf 18 -pix_fmt yuv420p -movflags +faststart out/picture.mp4
+          ffmpeg -y -i out/picture.mp4 -i out/narration.mp3 -filter_complex "[1:a]volume=1.0[a]" -map 0:v -map "[a]" -c:v copy -c:a aac -b:a 192k -shortest -movflags +faststart out/final_video.mp4
+          ffmpeg -y -ss 5 -i out/final_video.mp4 -frames:v 1 -update 1 out/thumbnail.png
+          cat > out/captions.srt <<'EOF'
+          1
+          00:00:00,000 --> 00:00:03,000
+          A MODERN SMARTPHONE IS MORE THAN A SCREEN.
+
+          2
+          00:00:03,000 --> 00:00:06,000
+          BATTERY. LOGIC BOARD. CAMERA OPTICS.
+
+          3
+          00:00:06,000 --> 00:00:09,000
+          WIRELESS CHARGING. SPEAKERS. CONNECTORS.
+
+          4
+          00:00:09,000 --> 00:00:12,000
+          A LAYERED MACHINE — BUILT TO FIT TOGETHER.
+          EOF
+          ffprobe -v error -show_entries stream=codec_type,width,height -show_entries format=duration -of json out/final_video.mp4 > out/production_report.json
+          test -s out/final_video.mp4
+          test -s out/thumbnail.png
+          test -s out/captions.srt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: zane-smartphone-teardown
+          path: |
+            out/final_video.mp4
+            out/thumbnail.png
+            out/captions.srt
+            out/production_report.json
+          if-no-files-found: error
+          retention-days: 14
