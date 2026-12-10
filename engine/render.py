@@ -36,7 +36,7 @@ Format: Layer,Start,End,Style,Name,MarginL,MarginR,MarginV,Effect,Text
    if len(line)+len(w)+1>22 and line:lines.append(line);line=w
    else:line=(line+" "+w).strip()
   if line:lines.append(line)
-  events.append(f"Dialogue: 0,{stamp(cur+.1)},{stamp(cur+d-.08)},Main,,0,0,0,,{r'\N'.join(lines[:2])}");cur+=d
+  caption_text=r"\N".join(lines[:2]);events.append(f"Dialogue: 0,{stamp(cur+.1)},{stamp(cur+d-.08)},Main,,0,0,0,,{caption_text}");cur+=d
  ass.write_text(header+"\n".join(events)+"\n")
  concat=out/"concat.txt";concat.write_text("".join(f"file '{x.resolve()}'\n" for x in shots));silent=out/"picture.mp4"
  run(["ffmpeg","-y","-hide_banner","-loglevel","error","-f","concat","-safe","0","-i",concat,"-c:v","libx264","-preset","veryfast","-crf","20","-pix_fmt","yuv420p",silent])

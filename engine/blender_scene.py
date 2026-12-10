@@ -5,7 +5,10 @@ def args():
  p=argparse.ArgumentParser();p.add_argument("--index",type=int,default=0);p.add_argument("--duration",type=float,default=4);p.add_argument("--output",required=True);return p.parse_args(sys.argv[sys.argv.index("--")+1:])
 def material(n,c,em=0):
  m=bpy.data.materials.new(n);m.diffuse_color=(*c,1);m.use_nodes=True;b=m.node_tree.nodes.get("Principled BSDF");b.inputs["Base Color"].default_value=(*c,1);b.inputs["Roughness"].default_value=.55
- if em:b.inputs["Emission Color"].default_value=(*c,1);b.inputs["Emission Strength"].default_value=em
+ if em:
+  k="Emission Color" if "Emission Color" in b.inputs else "Emission"
+  b.inputs[k].default_value=(*c,1)
+  if "Emission Strength" in b.inputs:b.inputs["Emission Strength"].default_value=em
  return m
 def sphere(n,loc,r,ma):
  bpy.ops.mesh.primitive_uv_sphere_add(segments=48,ring_count=32,radius=r,location=loc);o=bpy.context.object;o.name=n;o.data.materials.append(ma)
@@ -13,7 +16,9 @@ def sphere(n,loc,r,ma):
  return o
 def main():
  a=args();bpy.ops.object.select_all(action="SELECT");bpy.ops.object.delete(use_global=False);s=bpy.context.scene
- s.render.engine="BLENDER_EEVEE_NEXT";s.render.resolution_x=720;s.render.resolution_y=1280;s.render.resolution_percentage=100;s.render.fps=24;s.frame_start=1;s.frame_end=max(24,int(a.duration*24))
+ try:s.render.engine="BLENDER_EEVEE_NEXT"
+ except:s.render.engine="BLENDER_EEVEE"
+ s.render.resolution_x=720;s.render.resolution_y=1280;s.render.resolution_percentage=100;s.render.fps=24;s.frame_start=1;s.frame_end=max(24,int(a.duration*24))
  s.world.color=(.001,.003,.012)
  earth=sphere("Earth",(0,0,0),2.2,material("Ocean",(.015,.10,.34)))
  moon=sphere("Moon",(3.7,0,0),.62,material("Lunar surface",(.35,.35,.33)))
