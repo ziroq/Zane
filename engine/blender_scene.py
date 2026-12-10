@@ -32,7 +32,34 @@ def main():
  star=material("Star light",(.5,.7,1),2)
  for i in range(90):
   bpy.ops.mesh.primitive_uv_sphere_add(segments=8,ring_count=6,radius=.018+(i%3)*.008,location=(((i*37)%19-9)*.9,((i*61)%23-11)*.8,-3.5-(i%5)*.3));bpy.context.object.data.materials.append(star)
- bpy.ops.object.camera_add(location=(0,-9,4.4));cam=bpy.context.object;cam.data.lens=48;cam.rotation_euler=(Vector((.5,0,0))-cam.location).to_track_quat("-Z","Y").to_euler();cam.location=(-.35,-9,4.4);cam.keyframe_insert(data_path="location",frame=1);cam.location=(.6,-8.2,3.8);cam.keyframe_insert(data_path="location",frame=s.frame_end);s.camera=cam
+ # Give every shot a different visual emphasis instead of repeating one static composition.
+ mode=a.index%5
+ if mode==0:
+  # Close lunar terrain: crater bowls around the visible near-side edge.
+  for j in range(7):
+   x=3.55+math.cos(j*math.tau/7)*.43; z=math.sin(j*math.tau/7)*.43
+   bpy.ops.mesh.primitive_uv_sphere_add(segments=16,ring_count=8,radius=.09+(j%3)*.025,location=(x,-.56,z))
+   bpy.context.object.data.materials.append(material("Crater shadow",(.10,.10,.105)))
+ elif mode==1:
+  # Retroreflector array: gold corner-cube style panel on the lunar surface.
+  for j in range(4):
+   bpy.ops.mesh.primitive_cube_add(size=.22,location=(3.6+j*.17,-.62,.08))
+   ob=bpy.context.object;ob.scale=(.08,.035,.08);ob.data.materials.append(gold)
+ elif mode==2:
+  # Measurement ticks along the Earth-Moon baseline.
+  for j in range(9):
+   bpy.ops.mesh.primitive_cube_add(size=1,location=(-1.7+j*.62,-.18,-.25))
+   ob=bpy.context.object;ob.scale=(.018,.018,.10 if j%2 else .22);ob.data.materials.append(gold)
+ elif mode==3:
+  # A rising data-bar sequence to visualize repeated ranging measurements.
+  for j in range(7):
+   bpy.ops.mesh.primitive_cube_add(size=1,location=(-2.0+j*.32,-.1,-1.15+j*.035))
+   ob=bpy.context.object;ob.scale=(.11,.08,.20+j*.12);ob.data.materials.append(cyan)
+ elif mode==4:
+  # Tidal bulge markers on the Earth-facing side.
+  for x in (-1.75,1.75):
+   sphere("Tidal bulge",(x,-.35,.0),.48,material("Tidal highlight",(.025,.22,.48),.35))
+ bpy.ops.object.camera_add(location=(0,-9,4.4));cam=bpy.context.object;cam.data.lens=42+(a.index%4)*5;cam.rotation_euler=(Vector((.5,0,0))-cam.location).to_track_quat("-Z","Y").to_euler();cam.location=(-.35,-9,4.4);cam.keyframe_insert(data_path="location",frame=1);cam.location=(.6,-8.2,3.8);cam.keyframe_insert(data_path="location",frame=s.frame_end);s.camera=cam
  bpy.ops.object.light_add(type="AREA",location=(-4,-4,6));bpy.context.object.data.energy=1600;bpy.context.object.data.shape="DISK";bpy.context.object.data.size=6
  bpy.ops.object.light_add(type="POINT",location=(4,2,1));bpy.context.object.data.energy=100
  s.render.image_settings.file_format="FFMPEG";s.render.ffmpeg.format="MPEG4";s.render.ffmpeg.codec="H264";s.render.ffmpeg.constant_rate_factor="MEDIUM";s.render.filepath=a.output;s.frame_set(1);bpy.ops.render.render(animation=True)
