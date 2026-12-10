@@ -16,9 +16,10 @@ def main():
  voice=data.get("voice","en-US-AndrewNeural");shots=[];audios=[];durations=[];report={"project_id":data["project_id"],"title":data["title"],"render_engine":"Blender Eevee + FFmpeg","shots":[],"limitations":["Procedural animated 3D is not photorealistic live-action footage.","Edge TTS is an online service and may be rate-limited."]}
  for i,sc in enumerate(data["scenes"]):
   au=ad/f"voice_{i:03}.mp3";vi=sd/f"shot_{i:03}.mp4";frame_dir=sd/f"frames_{i:03}";frame_dir.mkdir(parents=True,exist_ok=True);frame_prefix=frame_dir/"frame_"
+  for stale in frame_dir.glob("frame_*.png"):stale.unlink()
   asyncio.run(speak(sc["narration"],voice,au));d=max(2.4,duration(au)+.35);durations.append(d);audios.append(au)
   run([blender,"-b","--python",ROOT/"engine/blender_scene.py","--","--index",i,"--duration",f"{d:.2f}","--output",frame_prefix])
-  run(["ffmpeg","-y","-hide_banner","-loglevel","error","-framerate","24","-i",str(frame_prefix)+"%04d.png","-c:v","libx264","-preset","veryfast","-crf","20","-pix_fmt","yuv420p","-movflags","+faststart",vi])
+  run(["ffmpeg","-y","-hide_banner","-loglevel","error","-framerate","24","-start_number","1","-i",str(frame_prefix)+"%04d.png","-c:v","libx264","-preset","veryfast","-crf","20","-pix_fmt","yuv420p","-movflags","+faststart",vi])
   if not vi.exists() or vi.stat().st_size<5000:raise RuntimeError(f"Missing encoded Blender clip: {vi}")
   shots.append(vi);report["shots"].append({"scene":i+1,"duration":round(d,2),"caption":sc["caption"],"visual_brief":sc["visual"],"frame_sequence":str(frame_dir.relative_to(ROOT))})
  ass=out/"captions.ass";header="""[Script Info]
