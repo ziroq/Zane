@@ -62,5 +62,5 @@ def main():
  bpy.ops.object.camera_add(location=(0,-9,4.4));cam=bpy.context.object;cam.data.lens=42+(a.index%4)*5;cam.rotation_euler=(Vector((.5,0,0))-cam.location).to_track_quat("-Z","Y").to_euler();cam.location=(-.35,-9,4.4);cam.keyframe_insert(data_path="location",frame=1);cam.location=(.6,-8.2,3.8);cam.keyframe_insert(data_path="location",frame=s.frame_end);s.camera=cam
  bpy.ops.object.light_add(type="AREA",location=(-4,-4,6));bpy.context.object.data.energy=1600;bpy.context.object.data.shape="DISK";bpy.context.object.data.size=6
  bpy.ops.object.light_add(type="POINT",location=(4,2,1));bpy.context.object.data.energy=100
- s.render.image_settings.file_format="FFMPEG";s.render.ffmpeg.format="MPEG4";s.render.ffmpeg.codec="H264";s.render.ffmpeg.constant_rate_factor="MEDIUM";s.render.filepath=a.output;s.frame_set(1);bpy.ops.render.render(animation=True)
+ # Blender 5.x outputs numbered PNG frames; FFmpeg encodes the movie outside Blender.\n s.render.image_settings.file_format="PNG";s.render.image_settings.color_mode="RGB";s.render.filepath=a.output;s.frame_set(1);bpy.ops.render.render(animation=True)
 if __name__=="__main__":main()
