@@ -141,11 +141,8 @@ for frame,loc,target in [
     (220,(3.4,-6,4.8),(0,0,.10)),
     (288,(6,-8,7),(0,0,0))]:
     cam.location=loc; aim(cam,target); cam.keyframe_insert(data_path="location",frame=frame); cam.keyframe_insert(data_path="rotation_euler",frame=frame)
-# Smooth keyframes
-for ob in [cam]+[o for o in scene.objects if o.animation_data]:
-    if ob.animation_data:
-        for fc in ob.animation_data.action.fcurves:
-            for kp in fc.keyframe_points: kp.interpolation="BEZIER"
+# Blender 5.x uses layered Actions; Action.fcurves was removed.
+# Blender keyframes default to Bezier interpolation, so no manual curve pass is needed.
 # Large softboxes, rim and top strip
 def area(name, loc, power, size, color, target=(0,0,0)):
     bpy.ops.object.light_add(type="AREA", location=loc)
