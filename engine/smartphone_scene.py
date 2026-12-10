@@ -93,8 +93,8 @@ for r in (.48,.57,.66,.75):
 # Camera cluster at upper left
 for x,y,r in [(-.68,1.62,.19),(-.25,1.62,.19),(-.68,1.20,.19)]:
     cyl("Camera metal bezel",(x,y,.37),r,.09,silver)
-    cyl("Optical lens",(x,y,.425,r*.76,.035,lens)
-    cyl("Lens inner glass",(x,y,.447,r*.43,.012,blackglass)
+    cyl("Optical lens",(x,y,.425),r*.76,.035,lens)
+    cyl("Lens inner glass",(x,y,.447),r*.43,.012,blackglass)
 # Speaker and haptic motor
 speaker=rounded_box("07 | Loudspeaker module",(-.72,-1.72,.33),(.65,.36,.13),silver,.07)
 for i in range(7):
